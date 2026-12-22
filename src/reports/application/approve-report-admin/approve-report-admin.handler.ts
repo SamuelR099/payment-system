@@ -63,11 +63,31 @@ export class ApproveReportAdminHandler
       endDate,
     });
 
-    await this.pdfService.generateAndUploadReport(
-      updatedReport,
-      timesheetDocuments,
-      period,
-    );
+    try {
+      await this.pdfService.generateAndUploadReport(
+        updatedReport,
+        timesheetDocuments,
+        period,
+      );
+    } catch (error) {
+      await this.restoreReport(reportId, reportDoc, Object.keys(updateData));
+      throw error;
+    }
+  }
+
+  private async restoreReport(
+    reportId: string,
+    reportDoc: Awaited<ReturnType<ReportRepository['findById']>>,
+    fields: string[],
+  ) {
+    const $set: Record<string, unknown> = {};
+    const $unset: Record<string, ''> = {};
+    for (const field of fields) {
+      const value = reportDoc.get(field);
+      if (value === undefined) $unset[field] = '';
+      else $set[field] = value;
+    }
+    await this.reportRepository.update(reportId, { $set, $unset });
   }
 
   private async uploadFile(file: Multer.File) {

@@ -1,4 +1,5 @@
 import { Injectable, forwardRef, Inject } from '@nestjs/common';
+import { DomainError } from 'src/shared/domain';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as puppeteer from 'puppeteer';
@@ -106,7 +107,10 @@ export class PdfService {
       return fileId;
     } catch (error) {
       console.error('Error generating or uploading PDF:', error);
-      throw error;
+      throw new DomainError(
+        'REPORT_PDF_FAILED',
+        'No se pudo generar el PDF del reporte. Intenta de nuevo en unos minutos; si el problema continúa, contacta al administrador.',
+      );
     }
   }
 
