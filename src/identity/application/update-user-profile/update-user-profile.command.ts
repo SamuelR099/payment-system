@@ -4,7 +4,6 @@ export class UpdateUserProfileCommand {
   readonly lastName: string;
   readonly email?: string;
   readonly position?: string;
-  readonly hourlyRate?: number;
   readonly signatureImageUrl?: null;
 
   constructor(data: UpdateUserProfileCommand) {
