@@ -68,7 +68,9 @@ export class GridFsService {
 
   async getFile(fileName: string, token: string) {
     const fileId = this.getObjectId(fileName);
-    if (!fileId) throw new NotFoundException('Archivo no encontrado.');
+    if (!fileId || typeof token !== 'string' || !token) {
+      throw new NotFoundException('Archivo no encontrado.');
+    }
 
     const file = await this.findFileById(fileId, token);
     if (!file) throw new NotFoundException('Archivo no encontrado.');

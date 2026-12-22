@@ -72,13 +72,15 @@ export class TimesheetsController {
       month: number;
       year: number;
       supervisorId?: string;
-      hourlyRate: number;
     },
   ) {
+    // hourlyRate is read from the user's profile on the server.
     return this.commandBus.execute(
       new CloseMonthGenerateReportCommand({
         userId: req.user.userId,
-        ...body,
+        month: body.month,
+        year: body.year,
+        supervisorId: body.supervisorId,
       }),
     );
   }
