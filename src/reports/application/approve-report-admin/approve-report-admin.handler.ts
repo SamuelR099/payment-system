@@ -85,7 +85,7 @@ export class ApproveReportAdminHandler
     const user = await this.userRepository.findById(userId, true);
     const signatureImageUrl = user.profile?.signatureImageUrl;
 
-    if (!signatureImageUrl) {
+    if (!(await this.gridFsService.hasFile(signatureImageUrl))) {
       throw new BadRequestException(
         'Debes cargar tu firma para aprobar este reporte.',
       );

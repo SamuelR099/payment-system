@@ -17,7 +17,9 @@ export class GetSignatureHandler implements IQueryHandler<GetSignatureQuery> {
     const user = await this.userRepository.findById(query.userId, false);
     const rawUrl = user?.profile?.signatureImageUrl;
 
-    if (!rawUrl) return { signatureUrl: null };
+    if (!rawUrl || !(await this.gridFsService.hasFile(rawUrl))) {
+      return { signatureUrl: null };
+    }
 
     const signatureUrl = await this.gridFsService.getSignedUrl(rawUrl, 3600);
 
