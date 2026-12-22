@@ -9,6 +9,7 @@
     "node": "22.x"
   },
   "scripts": {
+    "postinstall": "puppeteer browsers install chrome",
     "prebuild": "rimraf dist",
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
