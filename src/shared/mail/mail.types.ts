@@ -23,6 +23,7 @@ export type TemplateComponentProps<TData = Record<string, any>> = {
 
 export interface MailModuleOptions {
   transport: Transporter;
+  from: string;
   mailgunConfig: {
     url: string;
     auth: {

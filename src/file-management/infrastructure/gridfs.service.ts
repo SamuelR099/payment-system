@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectConnection } from '@nestjs/mongoose';
 import { randomUUID } from 'crypto';
-import { GridFSBucket, ObjectId } from 'mongodb';
+import { GridFSBucket, GridFSFile, ObjectId } from 'mongodb';
 import type { Connection } from 'mongoose';
 import type { Multer } from 'multer';
 
@@ -32,8 +32,7 @@ export class GridFsService {
   async uploadBuffer(fileName: string, buffer: Buffer, mimetype: string) {
     const accessToken = randomUUID();
     const uploadStream = this.bucket.openUploadStream(fileName, {
-      contentType: mimetype,
-      metadata: { accessToken },
+      metadata: { accessToken, contentType: mimetype },
     });
 
     await new Promise<void>((resolve, reject) => {
@@ -76,7 +75,7 @@ export class GridFsService {
     if (!file) throw new NotFoundException('Archivo no encontrado.');
 
     return {
-      contentType: file.contentType || 'application/octet-stream',
+      contentType: this.getContentType(file),
       fileName: file.filename,
       stream: this.bucket.openDownloadStream(fileId),
     };
@@ -100,7 +99,7 @@ export class GridFsService {
 
     return {
       buffer: Buffer.concat(chunks),
-      contentType: file.contentType || 'application/octet-stream',
+      contentType: this.getContentType(file),
     };
   }
 
@@ -116,6 +115,14 @@ export class GridFsService {
       : { _id: fileId };
 
     return this.bucket.find(filter).next();
+  }
+
+  private getContentType(file: GridFSFile & { contentType?: string }) {
+    return (
+      file.metadata?.contentType ||
+      file.contentType ||
+      'application/octet-stream'
+    );
   }
 
   private getObjectId(fileName: string) {

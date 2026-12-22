@@ -53,7 +53,7 @@ export class AuthService {
 
     return {
       token: generateToken
-        ? await this.generateToken({ userId: user.id })
+        ? await this.generateToken({ userId: String(user._id) })
         : undefined,
       user: User.fromModel(user).getUserInfo(),
     };
@@ -64,10 +64,10 @@ export class AuthService {
   }
 
   async generateToken(
-    data: string | object | Buffer,
+    data: string | Record<string, unknown>,
     options?: JwtSignOptions,
   ) {
-    let payload: object | Buffer;
+    let payload: Record<string, unknown>;
 
     if (typeof data === 'string') {
       payload = { data }; // Si es un string, lo conviertes en un objeto.
@@ -76,7 +76,7 @@ export class AuthService {
     }
 
     return this.jwtService.signAsync(payload, {
-      secret: this.jwtOptions.secret,
+      secret: this.configService.get<string>('jwt.secret'),
       ...this.jwtOptions.signOptions,
       ...options,
     });

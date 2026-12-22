@@ -1,4 +1,4 @@
-FROM node:20.7.0-alpine
+FROM node:22-alpine
 WORKDIR /node
 ENV NODE_ENV=production
 COPY package.json yarn.lock ./
