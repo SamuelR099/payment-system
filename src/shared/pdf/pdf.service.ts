@@ -1,4 +1,6 @@
 import { Injectable, forwardRef, Inject } from '@nestjs/common';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import * as puppeteer from 'puppeteer';
 
 import { GridFsService } from 'src/file-management/infrastructure/gridfs.service';
@@ -10,6 +12,10 @@ import { ReportPeriod } from 'src/reports/domain/value-objects/report-period';
 
 import ReportTemplate from './template/ReportTemplate';
 import { renderPdfTemplate } from './utils/render-pdf-template.util';
+
+const LOGO_DATA_URL = `data:image/jpeg;base64,${readFileSync(
+  join(__dirname, 'assets', 'clockledger-logo.jpg'),
+).toString('base64')}`;
 
 @Injectable()
 export class PdfService {
@@ -45,7 +51,7 @@ export class PdfService {
     const signatureDate = report.employeeSignedAt || new Date();
 
     const pdfData = {
-      logoUrl: undefined,
+      logoUrl: LOGO_DATA_URL,
       professionalName,
       position: user.profile.position,
       monthYear: period.getLabel(),
