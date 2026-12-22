@@ -44,11 +44,17 @@ export class CloseMonthGenerateReportHandler
 
     const createdReport = await this.reportRepository.create(generatedReport);
 
-    const publicUrl = await this.pdfService.generateAndUploadReport(
-      createdReport,
-      timesheets,
-      period,
-    );
+    let publicUrl: string;
+    try {
+      publicUrl = await this.pdfService.generateAndUploadReport(
+        createdReport,
+        timesheets,
+        period,
+      );
+    } catch (error) {
+      await this.reportRepository.deleteById(createdReport.id);
+      throw error;
+    }
 
     return { reportId: createdReport.id, pdfPath: publicUrl };
   }
