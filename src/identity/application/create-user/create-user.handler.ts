@@ -64,8 +64,6 @@ export class CreateUserHandler implements ICommandHandler<CreateUserCommand> {
         avatarUrl,
         slackUserId,
       },
-      // Public sign-up always creates employees. Supervisors and admins are
-      // created by the seeder or directly in the database.
       role: UserRole.EMPLOYEE,
     };
   }

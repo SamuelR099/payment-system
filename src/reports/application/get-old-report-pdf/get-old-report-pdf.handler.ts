@@ -1,4 +1,6 @@
+import { ForbiddenException } from '@nestjs/common';
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { UserRole } from 'src/shared/enums/user-role.enum';
 
 import { GridFsService } from 'src/file-management/infrastructure/gridfs.service';
 import { OldReportRepository } from '../../infrastructure/repositories/old-report.repository';
@@ -14,8 +16,15 @@ export class GetOldReportPdfHandler
   ) {}
 
   async execute(query: GetOldReportPdfQuery) {
-    const { reportId } = query;
+    const { reportId, userId, userRole } = query;
     const report = await this.oldReportRepository.findById(reportId, true);
+
+    if (
+      userRole === UserRole.EMPLOYEE &&
+      String(report.uploadedBy) !== String(userId)
+    ) {
+      throw new ForbiddenException('No tienes permiso para ver este reporte.');
+    }
 
     const signedUrl = await this.gridFsService.getSignedUrl(report.pdfPath);
 
