@@ -1,6 +1,6 @@
 export class SubmitReportCommand {
   readonly reportId: string;
-  readonly userId: string;
+  readonly supervisorId: string;
 
   constructor(data: SubmitReportCommand) {
     Object.assign(this, data);

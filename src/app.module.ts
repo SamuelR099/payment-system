@@ -5,6 +5,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 //import { GoogleRecaptchaModule } from '@nestlab/google-recaptcha';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerModule } from '@nestjs/throttler';
 
 import apiConfig from './config/api.config';
 import corsConfig from './config/cors.config';
@@ -51,6 +52,7 @@ import { DashboardModule } from './dashboard/infrastructure/dashboard.module';
      // useFactory: (config: ConfigService) => config.get('recaptcha'),
    // }),
     ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }]),
     IdentityModule,
     TimesheetsModule,
     ProjectsModule,

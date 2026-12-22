@@ -6,10 +6,10 @@ export default registerAs('cors', (): CorsOptions => {
 
   if (!rawOrigins || rawOrigins === '*') {
     return {
-      origin: (origin, callback) => callback(null, origin ?? true),
+      origin: '*',
       methods: 'GET,PUT,POST,DELETE,PATCH',
       allowedHeaders: 'Content-Type,Authorization',
-      credentials: true,
+      credentials: false,
     };
   }
 

@@ -74,7 +74,7 @@ export class UnhandledExceptionFilter implements ExceptionFilter {
       if (typeof exceptionResponse === 'string') {
         return {
           name: defaultName,
-          code: defaultCode,
+          code: exception.getStatus(),
           message: exceptionResponse || defaultMessage,
           stack: defaultStack,
         };
@@ -82,7 +82,7 @@ export class UnhandledExceptionFilter implements ExceptionFilter {
         const { statusCode, error, message } = exceptionResponse as any;
         return {
           name: error || defaultName,
-          code: statusCode || defaultCode,
+          code: statusCode || exception.getStatus(),
           message: message || defaultMessage,
           stack: defaultStack,
         };
@@ -98,12 +98,22 @@ export class UnhandledExceptionFilter implements ExceptionFilter {
   }
 
   private formatRequest(request: ExtendedRequest): FormattedRequest {
-    const { url, body, query } = request;
+    const { url, query } = request;
+    const body = this.redactSecrets(request.body);
     return {
       url,
       ...(Object.keys(body ?? {}).length !== 0 && { body }),
       ...(Object.keys(query ?? {}).length !== 0 && { query }),
     };
+  }
+
+  private redactSecrets(body: unknown) {
+    if (!body || typeof body !== 'object') return body;
+    return Object.fromEntries(
+      Object.entries(body).map(([key, value]) =>
+        /password|token|secret/i.test(key) ? [key, '[REDACTED]'] : [key, value],
+      ),
+    );
   }
 
   private filterExceptionsToLog(

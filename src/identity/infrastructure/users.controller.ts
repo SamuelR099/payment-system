@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Patch, Post, Query, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 // import { Recaptcha } from '@nestlab/google-recaptcha';
 
@@ -24,6 +34,8 @@ export class UsersController {
 
   @Post('/sign-up')
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { ttl: 60_000, limit: 5 } })
   // @Recaptcha()
   async signUp(@Body() body: CreateUserDto) {
     return this.commandBus.execute(new CreateUserCommand(body));
@@ -31,6 +43,8 @@ export class UsersController {
 
   @Post('/sign-in')
   @Public()
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   // @Recaptcha()
   signIn(@Body() body: SignInDto) {
     return this.commandBus.execute(new SignInCommand(body));

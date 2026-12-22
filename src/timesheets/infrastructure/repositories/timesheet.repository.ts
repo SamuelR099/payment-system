@@ -38,12 +38,15 @@ export class TimesheetRepository {
     }
 
     if (terms) {
+      const pattern = terms
+        .slice(0, 100)
+        .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.merge({
         $and: [
           {
             $or: [
-              { project: { $regex: terms, $options: 'i' } },
-              { description: { $regex: terms, $options: 'i' } },
+              { project: { $regex: pattern, $options: 'i' } },
+              { description: { $regex: pattern, $options: 'i' } },
             ],
           },
         ],
