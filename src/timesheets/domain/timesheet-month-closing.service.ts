@@ -7,6 +7,7 @@ import { ReportStatus } from 'src/reports/domain/enums/report-status.enum';
 import { ReportPeriod } from 'src/reports/domain/value-objects/report-period';
 import { TimesheetRepository } from 'src/timesheets/infrastructure/repositories/timesheet.repository';
 import { DomainError } from 'src/shared/domain';
+import { GridFsService } from 'src/file-management/infrastructure/gridfs.service';
 import { UserRole } from 'src/shared/enums/user-role.enum';
 
 @Injectable()
@@ -16,6 +17,7 @@ export class TimesheetMonthClosingService {
     private readonly reportRepository: ReportRepository,
     private readonly walletRepository: UserWalletRepository,
     private readonly userRepository: UserRepository,
+    private readonly gridFsService: GridFsService,
   ) {}
 
   async prepare(params: {
@@ -27,6 +29,7 @@ export class TimesheetMonthClosingService {
     const employee = await this.userRepository.findById(params.userId, true);
     const hourlyRate = employee.profile?.hourlyRate;
     this.validateHourlyRate(hourlyRate);
+    await this.validateEmployeeSignature(employee.profile?.signatureImageUrl);
     await this.validateSupervisor(params.supervisorId);
     await this.ensureEmployeeHasActiveWallet(params.userId);
 
@@ -56,6 +59,15 @@ export class TimesheetMonthClosingService {
       employeeSignatureImage: employee.profile.signatureImageUrl,
       hourlyRate,
     };
+  }
+
+  private async validateEmployeeSignature(signatureImageUrl?: string | null) {
+    if (!(await this.gridFsService.hasFile(signatureImageUrl))) {
+      throw new DomainError(
+        'EMPLOYEE_SIGNATURE_REQUIRED',
+        'Debes subir tu firma en Configuración antes de cerrar el mes.',
+      );
+    }
   }
 
   private validateHourlyRate(hourlyRate?: number) {

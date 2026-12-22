@@ -103,6 +103,11 @@ export class GridFsService {
     };
   }
 
+  async hasFile(fileName?: string | null) {
+    if (!fileName) return false;
+    return Boolean(await this.findFile(fileName));
+  }
+
   private async findFile(fileName: string) {
     const fileId = this.getObjectId(fileName);
     if (!fileId) return null;
