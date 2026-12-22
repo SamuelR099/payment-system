@@ -23,6 +23,7 @@ export class UploadOldReportHandler
       command;
 
     await this.oldReportDomainService.validateNoDuplicatePeriod({
+      uploadedBy,
       referenceMonth,
       referenceYear,
     });

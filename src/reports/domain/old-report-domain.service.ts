@@ -7,10 +7,12 @@ export class OldReportDomainService {
   constructor(private readonly oldReportRepository: OldReportRepository) {}
 
   async validateNoDuplicatePeriod(params: {
+    uploadedBy: string;
     referenceMonth: number;
     referenceYear: number;
   }) {
     const exists = await this.oldReportRepository.findByPeriod(
+      params.uploadedBy,
       params.referenceMonth,
       params.referenceYear,
     );

@@ -32,6 +32,8 @@ import { GetOldReportPdfQuery } from '../application/get-old-report-pdf/get-old-
 
 import { GetReportsDto } from './dto/get-reports.dto';
 import { GetOldReportsDto } from './dto/get-old-reports.dto';
+import { SubmitReportDto } from './dto/submit-report.dto';
+import { UploadOldReportDto } from './dto/upload-old-report.dto';
 
 @Controller('reports')
 export class ReportsController {
@@ -83,19 +85,14 @@ export class ReportsController {
       }),
     )
     file: Multer.File,
-    @Body()
-    body: {
-      pdfFileName: string;
-      referenceMonth: string;
-      referenceYear: string;
-    },
+    @Body() body: UploadOldReportDto,
     @Request() req: any,
   ) {
     return this.commandBus.execute(
       new UploadOldReportCommand({
-        ...body,
-        referenceMonth: Number(body.referenceMonth),
-        referenceYear: Number(body.referenceYear),
+        pdfFileName: body.pdfFileName,
+        referenceMonth: body.referenceMonth,
+        referenceYear: body.referenceYear,
         file,
         uploadedBy: req.user.userId,
       }),
@@ -127,11 +124,11 @@ export class ReportsController {
 
   @Post('/submit')
   @Roles([UserRole.SUPERVISOR])
-  async submitReport(@Body() body: { reportId: string; userId: string }) {
+  async submitReport(@Body() body: SubmitReportDto, @Request() req: any) {
     return this.commandBus.execute(
       new SubmitReportCommand({
         reportId: body.reportId,
-        userId: body.userId,
+        supervisorId: req.user.userId,
       }),
     );
   }

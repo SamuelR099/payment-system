@@ -7,11 +7,8 @@ import {
   Param,
   Query,
   Req,
-  UseGuards,
 } from '@nestjs/common';
 import { QueryBus, CommandBus } from '@nestjs/cqrs';
-import { JwtAuthGuard } from 'src/shared/guards/jwt-auth.guard';
-import { RolesGuard } from 'src/shared/guards/roles.guard';
 import { Roles } from 'src/shared/decorators/roles.decorator';
 import { UserRole } from 'src/shared/enums/user-role.enum';
 
@@ -24,7 +21,6 @@ import { VerifyPaymentCommand } from '../../application/verify-payment/verify-pa
 import { CreatePaymentCommand } from '../../application/create-payment/create-payment.command';
 
 @Controller('payments')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class PaymentsController {
   constructor(
     private readonly queryBus: QueryBus,

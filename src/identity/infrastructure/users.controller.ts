@@ -3,6 +3,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 // import { Recaptcha } from '@nestlab/google-recaptcha';
 
 import { Public } from 'src/shared/validation';
+import { RateLimit } from 'src/shared/decorators/rate-limit.decorator';
 
 import { CreateUserCommand } from '../application/create-user/create-user.command';
 
@@ -24,6 +25,7 @@ export class UsersController {
 
   @Post('/sign-up')
   @Public()
+  @RateLimit(5)
   // @Recaptcha()
   async signUp(@Body() body: CreateUserDto) {
     return this.commandBus.execute(new CreateUserCommand(body));
@@ -31,6 +33,7 @@ export class UsersController {
 
   @Post('/sign-in')
   @Public()
+  @RateLimit(10)
   // @Recaptcha()
   signIn(@Body() body: SignInDto) {
     return this.commandBus.execute(new SignInCommand(body));

@@ -1,6 +1,12 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { ConfigService } from '@nestjs/config';
-import { NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common';
+import { ReportStatus } from 'src/reports/domain/enums/report-status.enum';
+import { WalletStatus } from 'src/shared/enums/wallet-status.enum';
 import { PaymentRepository } from '../../infrastructure/repositories/payment.repository';
 import { ReportRepository } from 'src/reports/infrastructure/repositories/report.repository';
 import { UserWalletRepository } from 'src/crypto/user-wallet/infrastructure/repositories/user-wallet.repository';
@@ -31,9 +37,25 @@ export class CreatePaymentHandler
       throw new NotFoundException('Report not found');
     }
 
+    if (report.status !== ReportStatus.APPROVED) {
+      throw new BadRequestException(
+        'Solo se pueden crear pagos para reportes aprobados.',
+      );
+    }
+
     const wallet = await this.walletRepository.findById(command.walletId);
     if (!wallet) {
       throw new NotFoundException('Wallet not found');
+    }
+
+    if (String(wallet.userId) !== String(report.userId)) {
+      throw new BadRequestException(
+        'La wallet no pertenece al empleado del reporte.',
+      );
+    }
+
+    if (wallet.status !== WalletStatus.ACTIVE) {
+      throw new BadRequestException('La wallet seleccionada no está activa.');
     }
 
     const expirationDays =

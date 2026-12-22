@@ -5,6 +5,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { MongooseModule } from '@nestjs/mongoose';
 //import { GoogleRecaptchaModule } from '@nestlab/google-recaptcha';
 import { ScheduleModule } from '@nestjs/schedule';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 import apiConfig from './config/api.config';
 import corsConfig from './config/cors.config';
@@ -20,6 +21,7 @@ import { AppService } from './app.service';
 import { ClientRouteBuilder } from './shared/utils';
 import { JwtAuthGuard } from './shared/guards/jwt-auth.guard';
 import { RolesGuard } from './shared/guards/roles.guard';
+import { RATE_LIMIT_KEY } from './shared/decorators/rate-limit.decorator';
 //import { MailModule } from './shared/mail';
 import { SlackModule } from './identity/infrastructure/slack/slack.module';
 import { IdentityModule } from './identity/infrastructure/identity.module';
@@ -51,6 +53,11 @@ import { DashboardModule } from './dashboard/infrastructure/dashboard.module';
      // useFactory: (config: ConfigService) => config.get('recaptcha'),
    // }),
     ScheduleModule.forRoot(),
+    ThrottlerModule.forRoot({
+      throttlers: [{ ttl: 60_000, limit: 10 }],
+      skipIf: context =>
+        !Reflect.getMetadata(RATE_LIMIT_KEY, context.getHandler()),
+    }),
     IdentityModule,
     TimesheetsModule,
     ProjectsModule,
@@ -74,6 +81,7 @@ import { DashboardModule } from './dashboard/infrastructure/dashboard.module';
   controllers: [AppController],
   providers: [
     AppService,
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     {

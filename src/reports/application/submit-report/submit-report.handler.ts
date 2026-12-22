@@ -12,12 +12,15 @@ export class SubmitReportHandler
   constructor(private readonly reportRepository: ReportRepository) {}
 
   async execute(command: SubmitReportCommand) {
-    const { reportId, userId } = command;
+    const { reportId, supervisorId } = command;
 
     const reportDoc = await this.reportRepository.findById(reportId, true);
     const report = Report.fromModel(reportDoc);
 
-    if (report.userId !== userId) {
+    if (
+      !reportDoc.supervisorId ||
+      String(reportDoc.supervisorId) !== String(supervisorId)
+    ) {
       throw new ForbiddenException(
         'No tienes permiso para modificar este reporte.',
       );

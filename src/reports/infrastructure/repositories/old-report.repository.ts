@@ -53,9 +53,13 @@ export class OldReportRepository {
     return report;
   }
 
-  async findByPeriod(referenceMonth: number, referenceYear: number) {
+  async findByPeriod(
+    uploadedBy: string,
+    referenceMonth: number,
+    referenceYear: number,
+  ) {
     return this.oldReportModel
-      .findOne({ referenceMonth, referenceYear })
+      .findOne({ uploadedBy, referenceMonth, referenceYear })
       .lean()
       .exec();
   }

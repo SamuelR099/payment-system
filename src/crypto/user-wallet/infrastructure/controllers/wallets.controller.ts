@@ -8,12 +8,9 @@ import {
   Param,
   Query,
   Req,
-  UseGuards,
 } from '@nestjs/common';
 import { CommandBus, QueryBus } from '@nestjs/cqrs';
 
-import { JwtAuthGuard } from 'src/shared/guards/jwt-auth.guard';
-import { RolesGuard } from 'src/shared/guards/roles.guard';
 import { Roles } from 'src/shared/decorators/roles.decorator';
 import { UserRole } from 'src/shared/enums/user-role.enum';
 
@@ -25,7 +22,6 @@ import { GetUserWalletsQuery } from '../../application/get-wallets/get-wallets.q
 import { DeleteWalletCommand } from '../../application/delete-wallet/delete-wallet.command';
 
 @Controller('wallets')
-@UseGuards(JwtAuthGuard, RolesGuard)
 export class WalletsController {
   constructor(
     private readonly commandBus: CommandBus,
