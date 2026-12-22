@@ -65,6 +65,28 @@ export class UserRepository {
       .exec();
   }
 
+  async findEmployeesWithRates() {
+    return this.userModel
+      .find({ role: UserRole.EMPLOYEE })
+      .select(
+        'email profile.firstName profile.lastName profile.position profile.hourlyRate',
+      )
+      .sort({ 'profile.firstName': 1, 'profile.lastName': 1 })
+      .lean<
+        {
+          _id: Types.ObjectId;
+          email: string;
+          profile?: {
+            firstName?: string;
+            lastName?: string;
+            position?: string;
+            hourlyRate?: number;
+          };
+        }[]
+      >()
+      .exec();
+  }
+
   async findByRole(role: UserRole) {
     return this.userModel
       .find({ role })

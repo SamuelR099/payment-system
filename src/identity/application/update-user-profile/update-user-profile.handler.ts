@@ -10,15 +10,8 @@ export class UpdateUserProfileHandler
   constructor(private readonly userRepository: UserRepository) {}
 
   async execute(command: UpdateUserProfileCommand) {
-    const {
-      userId,
-      firstName,
-      lastName,
-      email,
-      position,
-      hourlyRate,
-      signatureImageUrl,
-    } = command;
+    const { userId, firstName, lastName, email, position, signatureImageUrl } =
+      command;
 
     const updated = await this.userRepository.update(userId, {
       email,
@@ -26,7 +19,6 @@ export class UpdateUserProfileHandler
       'profile.lastName': lastName,
       'profile.position': position,
       'profile.signatureImageUrl': signatureImageUrl,
-      'profile.hourlyRate': hourlyRate,
     });
 
     const user = User.fromModel(updated);

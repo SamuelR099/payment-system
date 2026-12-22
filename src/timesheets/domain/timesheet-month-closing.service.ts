@@ -62,7 +62,7 @@ export class TimesheetMonthClosingService {
     if (!hourlyRate || hourlyRate <= 0) {
       throw new DomainError(
         'INVALID_HOURLY_RATE',
-        'El costo por hora es requerido y debe ser mayor a 0 para cerrar el mes. Guárdalo en Configuración.',
+        'El costo por hora es requerido y debe ser mayor a 0 para cerrar el mes. Pide al administrador que lo configure.',
       );
     }
   }
