@@ -33,6 +33,7 @@ const formatCurrency = (num: number) => {
 };
 
 const ReportTemplate: React.FC<ReportTemplateProps> = ({
+  logoUrl,
   professionalName,
   position,
   monthYear,
@@ -74,18 +75,15 @@ const ReportTemplate: React.FC<ReportTemplateProps> = ({
               justify-content: center;
               margin-bottom: 5px;
             }
-            .logo-text {
-              font-size: 42px;
-              font-weight: 900;
-              color: #0077b6;
-              letter-spacing: -2px;
-              font-family: 'Arial Black', sans-serif;
+            .logo-image {
+              height: 90px;
+              width: auto;
             }
-            .company-subtext {
-              color: #0077b6;
-              font-size: 11px;
+            .logo-text {
+              font-size: 32px;
               font-weight: bold;
-              margin-top: -5px;
+              color: #251f37;
+              font-family: Georgia, 'Times New Roman', serif;
             }
             .doc-title {
               font-size: 13px;
@@ -239,9 +237,12 @@ const ReportTemplate: React.FC<ReportTemplateProps> = ({
       <body>
         <div className="header">
           <div className="logo-container">
-            <span className="logo-text">PRIS</span>
+            {logoUrl ? (
+              <img className="logo-image" src={logoUrl} alt="ClockLedger" />
+            ) : (
+              <span className="logo-text">ClockLedger</span>
+            )}
           </div>
-          <div className="company-subtext">Puerto Rico Information Systems, Inc.</div>
           <div className="doc-title">Hoja de Labor Realizada</div>
         </div>
 
