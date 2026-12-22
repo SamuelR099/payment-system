@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 import type { Multer } from 'multer';
 
 import { GridFsService } from 'src/file-management/infrastructure/gridfs.service';
@@ -71,7 +71,7 @@ export class ApproveReportAdminHandler
   }
 
   private async uploadFile(file: Multer.File) {
-    const fileName = `${uuidv4()}_${file.originalname}`;
+    const fileName = `${randomUUID()}_${file.originalname}`;
     const filePath = `${MediaFolder}/${fileName}`;
 
     return this.gridFsService.upload(filePath, file, 'private');

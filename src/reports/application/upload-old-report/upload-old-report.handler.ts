@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 
 import { GridFsService } from 'src/file-management/infrastructure/gridfs.service';
 import { OldReportRepository } from '../../infrastructure/repositories/old-report.repository';
@@ -29,7 +29,7 @@ export class UploadOldReportHandler
     });
 
     const ext = file.originalname.split('.').pop() ?? 'pdf';
-    const s3Key = `${OLD_REPORTS_FOLDER}/${uuidv4()}.${ext}`;
+    const s3Key = `${OLD_REPORTS_FOLDER}/${randomUUID()}.${ext}`;
 
     const pdfUrl = await this.gridFsService.upload(s3Key, file, 'private');
 

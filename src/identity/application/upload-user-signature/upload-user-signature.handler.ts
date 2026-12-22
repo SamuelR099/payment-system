@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'node:crypto';
 
 import { GridFsService } from 'src/file-management/infrastructure/gridfs.service';
 import { UserRepository } from '../../infrastructure/repositories/user.repository';
@@ -26,7 +26,7 @@ export class UploadUserSignatureHandler
     }
 
     const ext = file.originalname.split('.').pop() ?? 'png';
-    const fileName = `${SIGNATURE_FOLDER}/user-${userId}-${uuidv4()}.${ext}`;
+    const fileName = `${SIGNATURE_FOLDER}/user-${userId}-${randomUUID()}.${ext}`;
 
     const signatureUrl = await this.gridFsService.upload(
       fileName,
