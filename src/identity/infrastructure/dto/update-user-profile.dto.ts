@@ -1,4 +1,5 @@
 import {
+  Equals,
   IsEmail,
   IsEnum,
   IsNumber,
@@ -30,7 +31,7 @@ export class UpdateUserProfileDto {
   @Min(1)
   hourlyRate?: number;
 
-  @IsString()
   @IsOptional()
-  signatureImageUrl?: string;
+  @Equals(null)
+  signatureImageUrl?: null;
 }

@@ -25,7 +25,6 @@ export class TimesheetMonthClosingService {
     supervisorId?: string;
   }) {
     const employee = await this.userRepository.findById(params.userId, true);
-    // Never trust a rate sent by the client: use the one stored on the user.
     const hourlyRate = employee.profile?.hourlyRate;
     this.validateHourlyRate(hourlyRate);
     await this.validateSupervisor(params.supervisorId);
