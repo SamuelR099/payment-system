@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types, UpdateQuery } from 'mongoose';
 
+import { UserRole } from 'src/shared/enums';
 import { User, UserDocument } from '../schemas/user.schema';
 
 type UserSelect = { [key in keyof UserDocument]?: boolean };
@@ -64,7 +65,7 @@ export class UserRepository {
       .exec();
   }
 
-  async findByRole(role: string) {
+  async findByRole(role: UserRole) {
     return this.userModel
       .find({ role })
       .select('profile.firstName profile.lastName')

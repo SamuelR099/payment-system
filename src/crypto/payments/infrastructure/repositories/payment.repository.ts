@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Payment, PaymentDocument } from '../schemas/payment.schema';
 import { PaymentStatus } from 'src/shared/enums/payment-status.enum';
+import { BlockchainNetwork } from 'src/shared/enums/blockchain-network.enum';
 import { DEFAULT_PAGE_SIZE } from 'src/shared/constants';
 
 @Injectable()
@@ -43,7 +44,7 @@ export class PaymentRepository {
       .exec();
   }
 
-  async findPendingPaymentsByNetwork(network: string) {
+  async findPendingPaymentsByNetwork(network: BlockchainNetwork) {
     return this.paymentModel
       .find({
         status: PaymentStatus.PENDING,

@@ -123,10 +123,10 @@ export class PaymentVerificationCron {
 
           if (!hasEnoughConfirmations) {
             this.logger.debug(
-              `Transaction ${transaction.txid} has insufficient confirmations for payment ${candidate.id}`,
+              `Transaction ${transaction.txid} has insufficient confirmations for payment ${String(candidate._id)}`,
             );
             await this.paymentRepository.updateConfirmations(
-              candidate.id,
+              String(candidate._id),
               transaction.confirmations,
             );
             matched = true;
@@ -134,11 +134,11 @@ export class PaymentVerificationCron {
           }
 
           this.logger.log(
-            `Completing payment ${candidate.id} with transaction ${transaction.txid}`,
+            `Completing payment ${String(candidate._id)} with transaction ${transaction.txid}`,
           );
 
           await this.paymentRepository.markAsCompleted(
-            candidate.id,
+            String(candidate._id),
             transaction.txid,
             transaction.amount,
             transaction.rawData,
@@ -147,7 +147,7 @@ export class PaymentVerificationCron {
           await this.reportRepository.update(candidate.reportId.toString(), {
             status: ReportStatus.PAID,
             paidAt: new Date(),
-            paymentId: candidate.id,
+            paymentId: String(candidate._id),
           });
 
           completedPaymentIds.add(String(candidate._id));

@@ -19,6 +19,7 @@ enum MailServiceMethod {
 @Injectable()
 export class MailService {
   private readonly transporter: Transporter;
+  private readonly from: string;
   private readonly mailgunConfig: MailModuleOptions['mailgunConfig'];
   private readonly handledErrors = {
     errno: -4078,
@@ -30,6 +31,7 @@ export class MailService {
     private httpService: HttpService,
   ) {
     this.transporter = options.transport;
+    this.from = options.from;
     this.mailgunConfig = options.mailgunConfig;
   }
 
@@ -61,9 +63,8 @@ export class MailService {
     let config: any[];
     switch (method) {
       case MailServiceMethod.sendMail:
-        const { host, port, from } = this.transporter
-          .options as TransportOptions;
-        config = [host, port, from];
+        const { host, port } = this.transporter.options as TransportOptions;
+        config = [host, port, this.from];
         break;
       case MailServiceMethod.postToMailgun:
         const { url, auth } = this.mailgunConfig;
@@ -83,7 +84,7 @@ export class MailService {
     const isTemplate = typeof content?.build === 'function';
     return {
       ...(isTemplate ? await content.build() : content),
-      from: this.transporter.options.from,
+      from: this.from,
     };
   }
 
