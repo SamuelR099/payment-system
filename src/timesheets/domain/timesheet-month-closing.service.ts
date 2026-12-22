@@ -22,10 +22,12 @@ export class TimesheetMonthClosingService {
     userId: string;
     month: number;
     year: number;
-    hourlyRate: number;
     supervisorId?: string;
   }) {
-    this.validateHourlyRate(params.hourlyRate);
+    const employee = await this.userRepository.findById(params.userId, true);
+    // Never trust a rate sent by the client: use the one stored on the user.
+    const hourlyRate = employee.profile?.hourlyRate;
+    this.validateHourlyRate(hourlyRate);
     await this.validateSupervisor(params.supervisorId);
     await this.ensureEmployeeHasActiveWallet(params.userId);
 
@@ -33,7 +35,6 @@ export class TimesheetMonthClosingService {
       Number(params.month),
       Number(params.year),
     );
-    const employee = await this.userRepository.findById(params.userId, true);
 
     await this.deleteReplaceableReportOrFail({
       userId: params.userId,
@@ -54,14 +55,15 @@ export class TimesheetMonthClosingService {
       timesheets,
       reportTimesheets,
       employeeSignatureImage: employee.profile.signatureImageUrl,
+      hourlyRate,
     };
   }
 
-  private validateHourlyRate(hourlyRate: number) {
+  private validateHourlyRate(hourlyRate?: number) {
     if (!hourlyRate || hourlyRate <= 0) {
       throw new DomainError(
         'INVALID_HOURLY_RATE',
-        'El costo por hora es requerido y debe ser mayor a 0 para cerrar el mes.',
+        'El costo por hora es requerido y debe ser mayor a 0 para cerrar el mes. Guárdalo en Configuración.',
       );
     }
   }

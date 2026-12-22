@@ -19,16 +19,20 @@ export class CloseMonthGenerateReportHandler
   ) {}
 
   async execute(command: CloseMonthGenerateReportCommand) {
-    const { userId, month, year, hourlyRate, supervisorId } = command;
+    const { userId, month, year, supervisorId } = command;
 
-    const { period, timesheets, reportTimesheets, employeeSignatureImage } =
-      await this.monthClosingService.prepare({
-        userId,
-        month,
-        year,
-        hourlyRate,
-        supervisorId,
-      });
+    const {
+      period,
+      timesheets,
+      reportTimesheets,
+      employeeSignatureImage,
+      hourlyRate,
+    } = await this.monthClosingService.prepare({
+      userId,
+      month,
+      year,
+      supervisorId,
+    });
 
     const generatedReport = this.reportDomainService.generateMonthlyReport(
       reportTimesheets,
